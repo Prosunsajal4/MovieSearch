@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Search App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .search-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 10px;
+        }
+
+        .search-input {
+            padding: 12px 20px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            width: 300px;
+            transition: border-color 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .search-button {
+            padding: 12px 24px;
+            font-size: 16px;
+            background-color: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .search-button:hover {
+            background-color: #5a67d8;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            font-size: 18px;
+            color: #667eea;
+            display: none;
+        }
+
+        .error {
+            text-align: center;
+            padding: 15px;
+            background-color: #ffebee;
+            color: #c62828;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .movie-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 375px;
+            object-fit: cover;
+        }
+
+        .movie-info {
+            padding: 15px;
+        }
+
+        .movie-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .movie-year, .movie-rating {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 3px;
+        }
+
+        .movie-rating {
+            color: #f39c12;
+            font-weight: 600;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            font-size: 18px;
+            color: #666;
+            display: none;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 30px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        .modal-poster {
+            width: 100%;
+            max-height: 500px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .modal-details {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 10px 20px;
+            margin-bottom: 20px;
+        }
+
+        .modal-label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .modal-description {
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 30px;
+        }
+
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .pagination button:hover {
+            background-color: #f0f0f0;
+        }
+
+        .pagination button.active {
+            background-color: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            .movies-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+
+            .search-container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .search-input {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Movie Search App</h1>
+            <p class="subtitle">Search and discover movies with detailed information and posters</p>
+        </header>
+
+        <div class="search-container">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search for movies..." value=" Batman">
+            <button id="searchButton" class="search-button">Search</button>
+        </div>
+
+        <div id="loading" class="loading">Loading movies...</div>
+        <div id="error" class="error"></div>
+        <div id="noResults" class="no-results">No movies found. Try a different search term.</div>
+
+        <div id="moviesGrid" class="movies-grid"></div>
+
+        <div id="pagination" class="pagination"></div>
+    </div>
+
+    <div id="movieModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <img id="modalPoster" class="modal-poster" src="" alt="Movie Poster">
+            <h2 id="modalTitle" class="modal-title"></h2>
+            <div id="modalDetails" class="modal-details"></div>
+            <p id="modalDescription" class="modal-description"></p>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = 'fa3d9e67'; // Updated with valid API key
+        const BASE_URL = 'https://www.omdbapi.com/';
+
+        let currentPage = 1;
+        let totalPages = 1;
+        let searchTimeout = null;
+
+        const searchInput = document.getElementById('searchInput');
+        const searchButton = document.getElementById('searchButton');
+        const moviesGrid = document.getElementById('moviesGrid');
+        const loading = document.getElementById('loading');
+        const error = document.getElementById('error');
+        const noResults = document.getElementById('noResults');
+        const pagination = document.getElementById('pagination');
+        const modal = document.getElementById('movieModal');
+        const closeModal = document.getElementById('closeModal');
+
+        async function fetchMovies(query, page = 1) {
+            loading.style.display = 'block';
+            error.style.display = 'none';
+            moviesGrid.innerHTML = '';
+            pagination.innerHTML = '';
+            noResults.style.display = 'none';
+
+            try {
+                const response = await fetch(
+                    `${BASE_URL}?apikey=${API_KEY}&s=${encodeURIComponent(query)}&page=${page}`
+                );
+                const data = await response.json();
+
+                if (data.Response === 'True') {
+                    await displayMovies(data.Search, data.totalResults);
+                    createPagination(data.totalResults, page);
+                } else {
+                    error.textContent = data.Error || 'Failed to fetch movies';
+                    error.style.display = 'block';
+                    moviesGrid.innerHTML = '';
+                }
+            } catch (err) {
+                error.textContent = 'Network error. Please try again.';
+                error.style.display = 'block';
+                console.error('Error:', err);
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        async function displayMovies(movies, totalResults) {
+            const total = Math.ceil(totalResults / 10);
+            totalPages = total;
+
+            for (const movie of movies) {
+                const movieCard = document.createElement('div');
+                movieCard.className = 'movie-card';
+                movieCard.innerHTML = `
+                    <img class="movie-poster" src="${movie.Poster !== 'N/A' ? movie.Poster : 'https://via.placeholder.com/250x375?text=No+Image'}" alt="${movie.Title}" loading="lazy">
+                    <div class="movie-info">
+                        <h3 class="movie-title">${movie.Title}</h3>
+                        <p class="movie-year">Year: ${movie.Year}</p>
+                    </div>
+                `;
+
+                movieCard.addEventListener('click', () => {
+                    showMovieDetails(movie.imdbID);
+                });
+
+                moviesGrid.appendChild(movieCard);
+            }
+        }
+
+        async function showMovieDetails(imdbID) {
+            loading.style.display = 'block';
+
+            try {
+                const response = await fetch(
+                    `${BASE_URL}?apikey=${API_KEY}&i=${imdbID}&plot=full`
+                );
+                const data = await response.json();
+
+                if (data.Response === 'True') {
+                    document.getElementById('modalPoster').src = data.Poster !== 'N/A' ? data.Poster : 'https://via.placeholder.com/800x500?text=No+Image';
+                    document.getElementById('modalTitle').textContent = data.Title;
+                    document.getElementById('modalDescription').textContent = data.Plot || 'No description available';
+
+                    const detailsHtml = `
+                        <div class="modal-details">
+                            <div class="modal-label">Year:</div><div>${data.Year}</div>
+                            <div class="modal-label">Rated:</div><div>${data.Rated || 'N/A'}</div>
+                            <div class="modal-label">Released:</div><div>${data.Released || 'N/A'}</div>
+                            <div class="modal-label">Runtime:</div><div>${data.Runtime || 'N/A'}</div>
+                            <div class="modal-label">Genre:</div><div>${data.Genre || 'N/A'}</div>
+                            <div class="modal-label">Director:</div><div>${data.Director || 'N/A'}</div>
+                            <div class="modal-label">Writer:</div><div>${data.Writer || 'N/A'}</div>
+                            <div class="modal-label">Actors:</div><div>${data.Actors || 'N/A'}</div>
+                            <div class="modal-label">Rating:</div><div class="movie-rating">${data.imdbRating || 'N/A'}/10</div>
+                            <div class="modal-label">IMDb ID:</div><div>${data.imdbID}</div>
+                        </div>
+                    `;
+
+                    document.getElementById('modalDetails').innerHTML = detailsHtml;
+                    modal.style.display = 'flex';
+                }
+            } catch (err) {
+                console.error('Error fetching movie details:', err);
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function createPagination(totalResults, currentPage) {
+            const total = Math.ceil(totalResults / 10);
+            const maxVisiblePages = 5;
+
+            if (total <= 1) {
+                return;
+            }
+
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+            let endPage = Math.min(total, startPage + maxVisiblePages - 1);
+
+            if (endPage - startPage + 1 < maxVisiblePages) {
+                startPage = Math.max(1, endPage - maxVisiblePages + 1);
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                const button = document.createElement('button');
+                button.textContent = i;
+                button.className = i === currentPage ? 'active' : '';
+                button.addEventListener('click', () => {
+                    currentPage = i;
+                    fetchMovies(searchInput.value, i);
+                });
+                pagination.appendChild(button);
+            }
+
+            if (startPage > 1) {
+                const prevButton = document.createElement('button');
+                prevButton.textContent = ' Previous';
+                prevButton.addEventListener('click', () => {
+                    currentPage = startPage - 1;
+                    fetchMovies(searchInput.value, currentPage);
+                });
+                pagination.insertBefore(prevButton, pagination.firstChild);
+            }
+
+            if (endPage < total) {
+                const nextButton = document.createElement('button');
+                nextButton.textContent = 'Next ';
+                nextButton.addEventListener('click', () => {
+                    currentPage = endPage + 1;
+                    fetchMovies(searchInput.value, currentPage);
+                });
+                pagination.appendChild(nextButton);
+            }
+        }
+
+        function handleSearch() {
+            const query = searchInput.value.trim();
+            if (query) {
+                currentPage = 1;
+                fetchMovies(query, 1);
+            }
+        }
+
+        searchButton.addEventListener('click', handleSearch);
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleSearch();
+            }
+        });
+
+        closeModal.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                modal.style.display = 'none';
+            }
+        });
+
+        searchInput.value = 'Batman';
+        handleSearch();
+    </script>
+</body>
+</html>

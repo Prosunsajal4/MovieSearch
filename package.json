@@ -1,0 +1,14 @@
+{
+  "name": "movie-search-app",
+  "version": "1.0.0",
+  "description": "A movie search application with detailed movie information and posters",
+  "main": "index.html",
+  "scripts": {
+    "dev": "echo \"Open index.html to view\"",
+    "build": "echo \"Static site - no build needed\"",
+    "deploy": "echo \"Deploy via Vercel CLI or GitHub Actions\""
+  },
+  "keywords": ["movie", "search", "api", "javascript"],
+  "author": "Your Name",
+  "license": "MIT"
+}

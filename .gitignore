@@ -1,0 +1,50 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Node modules
+node_modules/
+
+# Environment variables
+.env*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+
+# Backup files
+*~
+*.bak
+*.orig
+
+# Distribution folders
+dist/
+build/
+
+# Test files (keep source code and configs, exclude output/test files)
+test*.js
+test*.py
+*.test.js
+*.spec.js
+
+# Documentation (keep root README, exclude generated documentation)
+*.mdx
+*.rst
+*.txt
+
+# Vercel
+.vercel/
+*.vercel
